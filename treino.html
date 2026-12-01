@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f13">
+<title>Treino · 8 semanas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f13;
+    --card: #171a21;
+    --card2: #1f232c;
+    --line: #2a2f3a;
+    --txt: #e9ecf1;
+    --mut: #8b93a3;
+    --acc: #c6ff3d;
+    --acc-ink: #10130a;
+    --warn: #ffb020;
+    --cardio: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--txt); }
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.45;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 14px 48px; }
+
+  .capa h1 { font-size: 26px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.02em; font-weight: 800; }
+  .capa h1 span { color: var(--acc); }
+  .capa p { margin: 0; color: var(--mut); font-size: 14px; }
+
+  .dia { margin-top: 32px; }
+  .dia-cab { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--acc); padding-bottom: 8px; margin-bottom: 12px; }
+  .dia-cab h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .dia-cab p { margin: 0; color: var(--mut); font-size: 14px; font-weight: 500; }
+
+  .bloco { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-size: 14px; color: #cfd5df; }
+  .bloco b { color: var(--txt); }
+
+  .lista { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .lista > li { display: flex; gap: 12px; align-items: baseline; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .lista > li:first-child { border-top: 0; }
+  .n { flex: none; width: 22px; color: var(--mut); font-weight: 700; font-size: 14px; }
+  .ex { flex: 1; min-width: 0; font-weight: 600; }
+  .ex small { display: block; color: var(--mut); font-weight: 500; font-size: 13px; margin-top: 2px; }
+  .reps { flex: none; color: var(--acc); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .reps small { display: block; color: var(--mut); font-weight: 500; font-size: 12px; }
+
+  .biset { flex-direction: column; gap: 8px !important; align-items: stretch !important; background: rgba(198,255,61,.05); }
+  .biset-cab { display: flex; gap: 12px; align-items: baseline; }
+  .tag { font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 5px; background: var(--acc); color: var(--acc-ink); }
+  .biset ol { list-style: none; margin: 0; padding: 0 0 0 34px; display: grid; gap: 8px; }
+  .biset ol li { display: flex; gap: 10px; align-items: baseline; }
+  .letra { color: var(--acc); font-weight: 800; width: 14px; }
+
+  .cardio { margin-top: 10px; border: 1px solid var(--cardio); background: rgba(56,189,248,.08); border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .cardio .rot { color: var(--cardio); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; display: block; }
+  .cardio .ex { font-weight: 700; }
+  .cardio .reps { color: var(--cardio); }
+
+  .descanso { margin-top: 32px; padding: 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+  .descanso h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+  .descanso p { margin: 0; color: var(--mut); }
+
+  .guia { margin-top: 40px; }
+  .guia > h2 { font-size: 22px; font-weight: 800; margin: 0 0 12px; border-bottom: 2px solid var(--acc); padding-bottom: 8px; }
+  .guia section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .guia h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+  .guia ul { margin: 0; padding-left: 18px; }
+  .guia li { margin: 6px 0; color: #d6dbe4; font-size: 15px; }
+  .guia li b { color: var(--txt); }
+  .guia li.deload b { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+
+  <header class="capa">
+    <h1>Treino <span>8 semanas</span></h1>
+    <p>Perder gordura abdominal + ganhar volume na parte superior<br>Intermediário · 5x/semana · 60–75 min</p>
+  </header>
+
+  <!-- ===================== SEGUNDA ===================== -->
+  <section class="dia">
+    <div class="dia-cab"><h2>Segunda</h2><p>Peito + Tríceps + Ombro lateral</p></div>
+    <div class="bloco"><b>Aquecimento (8–10 min):</b> 5 min de bike/esteira leve + mobilidade de ombros + 1–2 séries leves de aproximação.</div>
+    <ol class="lista">
+      <li><span class="n">1</span><span class="ex">Supino inclinado com halteres</span><span class="reps">4×6–10</span></li>
+      <li><span class="n">2</span><span class="ex">Supino reto (máquina ou barra)</span><span class="reps">3×8–10</span></li>
+      <li><span class="n">3</span><span class="ex">Crossover (polia baixa → alta) ou peck deck</span><span class="reps">3×12–15</span></li>
+      <li><span class="n">4</span><span class="ex">Elevação lateral com halteres</span><span class="reps">4×12–15</span></li>
+      <li><span class="n">5</span><span class="ex">Tríceps na polia com corda</span><span class="reps">3×10–12</span></li>
+      <li><span class="n">6</span><span class="ex">Tríceps francês na polia (acima da cabeça)</span><span class="reps">3×10–12</span></li>
+      <li><span class="n">7</span><span class="ex">Prancha frontal</span><span class="reps">3×40 s</span></li>
+    </ol>
+    <div class="bloco" style="margin-top:10px"><b>Volta à calma (5 min):</b> caminhada leve + alongamento.</div>
+  </section>
+
+  <!-- ===================== TERÇA ===================== -->
+  <section class="dia">
+    <div class="dia-cab"><h2>Terça</h2><p>Costas + Bíceps + Ombro posterior</p></div>
+    <div class="bloco"><b>Aquecimento (8–10 min):</b> 5 min de bike/esteira leve + mobilidade de ombros + 1–2 séries leves de aproximação.</div>
+    <ol class="lista">
+      <li><span class="n">1</span><span class="ex">Puxada aberta</span><span class="reps">4×8–12</span></li>
+      <li><span class="n">2</span><span class="ex">Remada com apoio no peito (T-bar ou máquina)</span><span class="reps">4×8–10</span></li>
+      <li><span class="n">3</span><span class="ex">Remada unilateral com halter</span><span class="reps">3×10–12<small>cada lado</small></span></li>
+      <li><span class="n">4</span><span class="ex">Crucifixo inverso</span><span class="reps">3×15</span></li>
+      <li><span class="n">5</span><span class="ex">Rosca direta com barra W</span><span class="reps">3×8–12</span></li>
+      <li><span class="n">6</span><span class="ex">Rosca martelo</span><span class="reps">3×10–12</span></li>
+    </ol>
+    <div class="cardio"><span class="ex"><span class="rot">Cardio</span>Bike · ritmo moderado</span><span class="reps">15 min</span></div>
+    <div class="bloco" style="margin-top:10px"><b>Volta à calma (5 min):</b> caminhada leve + alongamento.</div>
+  </section>
+
+  <!-- ===================== QUARTA ===================== -->
+  <section class="dia">
+    <div class="dia-cab"><h2>Quarta</h2><p>Pernas + Abdômen</p></div>
+    <div class="bloco"><b>Aquecimento (8–10 min):</b> 5 min de bike/esteira leve + mobilidade de ombros + 1–2 séries leves de aproximação.</div>
+    <ol class="lista">
+      <li><span class="n">1</span><span class="ex">Agachamento (livre ou Smith)</span><span class="reps">4×6–10</span></li>
+      <li><span class="n">2</span><span class="ex">Stiff com halteres</span><span class="reps">3×8–12</span></li>
+      <li><span class="n">3</span><span class="ex">Leg press</span><span class="reps">3×10–15</span></li>
+      <li><span class="n">4</span><span class="ex">Cadeira flexora</span><span class="reps">3×12–15</span></li>
+      <li><span class="n">5</span><span class="ex">Panturrilha em pé</span><span class="reps">4×12–15</span></li>
+      <li><span class="n">6</span><span class="ex">Elevação de pernas (na barra ou no banco)</span><span class="reps">3×12–15</span></li>
+      <li><span class="n">7</span><span class="ex">Abdominal na polia (crunch ajoelhado)</span><span class="reps">3×12–15</span></li>
+    </ol>
+    <div class="cardio"><span class="ex"><span class="rot">Cardio</span>Caminhada inclinada (8–10%)</span><span class="reps">15 min</span></div>
+    <div class="bloco" style="margin-top:10px"><b>Volta à calma (5 min):</b> caminhada leve + alongamento.</div>
+  </section>
+
+  <!-- ===================== QUINTA ===================== -->
+  <section class="dia">
+    <div class="dia-cab"><h2>Quinta</h2><p>Ombros + Braços</p></div>
+    <div class="bloco"><b>Aquecimento (8–10 min):</b> 5 min de bike/esteira leve + mobilidade de ombros + 1–2 séries leves de aproximação.</div>
+    <ol class="lista">
+      <li><span class="n">1</span><span class="ex">Desenvolvimento com halteres</span><span class="reps">4×6–10</span></li>
+      <li><span class="n">2</span><span class="ex">Elevação lateral unilateral na polia</span><span class="reps">4×12–15</span></li>
+      <li><span class="n">3</span><span class="ex">Face pull</span><span class="reps">3×15</span></li>
+      <li><span class="n">4</span><span class="ex">Encolhimento com halteres</span><span class="reps">3×12–15</span></li>
+      <li class="biset">
+        <div class="biset-cab"><span class="n">5</span><span class="ex"><span class="tag">BI-SET</span></span><span class="reps">3 séries</span></div>
+        <ol>
+          <li><span class="letra">a</span><span class="ex">Rosca inclinada com halteres</span><span class="reps">10–12</span></li>
+          <li><span class="letra">b</span><span class="ex">Tríceps testa</span><span class="reps">10–12</span></li>
+        </ol>
+      </li>
+      <li><span class="n">6</span><span class="ex">Rosca de punho</span><span class="reps">2×15</span></li>
+    </ol>
+    <div class="cardio"><span class="ex"><span class="rot">Cardio</span>HIIT na esteira · 30 s tiro / 30 s caminhada</span><span class="reps">10 min</span></div>
+    <div class="bloco" style="margin-top:10px"><b>Volta à calma (5 min):</b> caminhada leve + alongamento.</div>
+  </section>
+
+  <!-- ===================== SEXTA ===================== -->
+  <section class="dia">
+    <div class="dia-cab"><h2>Sexta</h2><p>Parte superior completa (volume)</p></div>
+    <div class="bloco"><b>Aquecimento (8–10 min):</b> 5 min de bike/esteira leve + mobilidade de ombros + 1–2 séries leves de aproximação.</div>
+    <ol class="lista">
+      <li><span class="n">1</span><span class="ex">Supino inclinado na máquina</span><span class="reps">3×10–12</span></li>
+      <li><span class="n">2</span><span class="ex">Barra fixa (ou graviton)</span><span class="reps">3×6–10</span></li>
+      <li><span class="n">3</span><span class="ex">Paralelas (ou supino declinado)</span><span class="reps">3×8–12</span></li>
+      <li><span class="n">4</span><span class="ex">Remada baixa com triângulo</span><span class="reps">3×10–12</span></li>
+      <li><span class="n">5</span><span class="ex">Elevação lateral<small>Drop-set na última série</small></span><span class="reps">3×15–20</span></li>
+      <li class="biset">
+        <div class="biset-cab"><span class="n">6</span><span class="ex"><span class="tag">BI-SET</span></span><span class="reps">2 séries</span></div>
+        <ol>
+          <li><span class="letra">a</span><span class="ex">Rosca Scott</span><span class="reps">12–15</span></li>
+          <li><span class="letra">b</span><span class="ex">Tríceps corda</span><span class="reps">12–15</span></li>
+        </ol>
+      </li>
+      <li><span class="n">7</span><span class="ex">Prancha com toque no ombro</span><span class="reps">3×10<small>cada lado</small></span></li>
+    </ol>
+    <div class="cardio"><span class="ex"><span class="rot">Cardio</span>Bike ou elíptico</span><span class="reps">15 min</span></div>
+    <div class="bloco" style="margin-top:10px"><b>Volta à calma (5 min):</b> caminhada leve + alongamento.</div>
+  </section>
+
+  <!-- ===================== DESCANSO ===================== -->
+  <section class="descanso">
+    <h2>Sábado e domingo · Descanso</h2>
+    <p>Caminhada leve vale como descanso ativo.</p>
+  </section>
+
+  <!-- ===================== GUIA ===================== -->
+  <section class="guia">
+    <h2>Guia</h2>
+    <section>
+      <h3>Progressão</h3>
+      <ul>
+        <li><b>Dupla progressão:</b> ao completar o máximo de reps em todas as séries, aumente a carga em 2–5% e volte ao mínimo de reps. Termine cada série com 1–2 reps "sobrando".</li>
+        <li><b>Semanas 2–3:</b> +1 rep ou mais carga a cada sessão nos exercícios principais.</li>
+        <li class="deload"><b>Semana 4 (deload):</b> mesmas cargas com ~40% menos séries.</li>
+        <li><b>Semanas 5–7:</b> +1 série nas elevações laterais e nos exercícios de braço; cardio de 15 para 20 min.</li>
+        <li><b>Semana 8:</b> reavaliar peso, medida da cintura (na altura do umbigo) e fotos.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Dicas para a barriga</h3>
+      <ul>
+        <li>Não existe queima localizada; a gordura sai com déficit calórico.</li>
+        <li><b>Déficit leve:</b> 300–500 kcal abaixo da manutenção (perda de 0,3–0,7 kg/semana).</li>
+        <li><b>Proteína:</b> 130–165 g/dia.</li>
+        <li><b>8–10 mil passos</b> por dia.</li>
+        <li><b>Dormir 7 h</b> ou mais.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Segurança</h3>
+      <ul>
+        <li>Pare se sentir dor aguda ou em pontada na articulação (ombro, joelho, lombar). Ardência no músculo é normal; dor na articulação não é.</li>
+        <li>Se a dor persistir, procure um médico ou fisioterapeuta antes de retomar.</li>
+        <li>Pelo menos 48 h entre treinos pesados do mesmo grupo.</li>
+      </ul>
+    </section>
+  </section>
+
+</main>
+</body>
+</html>
