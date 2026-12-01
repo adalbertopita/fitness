@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Treino da Ju</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #000000;
+    --card: #121215;
+    --card2: #1e1e24;
+    --line: #2e2d36;
+    --txt: #f5f3fa;
+    --mut: #aaa4b8;
+    --acc: #8b5cf6;
+    --acc-txt: #b69cff;
+    --acc-ink: #ffffff;
+    --acc-soft: #1f1736;
+    --coral: #ff5c61;
+    --ok: #16a34a;
+    --ok-txt: #4ade80;
+    --ok-soft: #0e2416;
+    --baixo: #38bdf8;
+    --baixo-soft: #0a2230;
+    --cima: #fb923c;
+    --cima-soft: #2b1709;
+    --raio: #fb923c;
+    --raio-soft: #241206;
+    --warn: #fbbf24;
+    --warn-soft: #261d05;
+    --radius: 16px;
+    --f-forte: #dc2626;
+    --f-leve: #15803d;
+    --f-trans: #b45309;
+    --f-desc: #1d4ed8;
+    --f-neutro: #6d28d9;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--txt); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.4;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Topo fixo: cronômetro + abas ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20; background: var(--card);
+    border-bottom: 1px solid var(--line); box-shadow: 0 2px 12px rgba(0, 0, 0, .6);
+    padding-top: env(safe-area-inset-top);
+  }
+  .crono { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #0b0b0d; border-bottom: 1px solid var(--line); color: #fff; transition: background .3s; }
+  .crono.passou { background: var(--coral); }
+  .crono-tempo { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1; min-width: 92px; }
+  .crono-meta { flex: 1; font-size: 13px; line-height: 1.2; font-weight: 600; opacity: .9; }
+  .crono button {
+    min-width: 46px; min-height: 46px; border-radius: 12px; border: 0; background: rgba(255,255,255,.16); color: #fff;
+    font-size: 18px; font-weight: 700;
+  }
+  .crono button.play { background: #fff; color: #000; }
+  .crono.passou button.play { color: var(--coral); }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line);
+    background: var(--card); font-weight: 700; font-size: 15px; white-space: nowrap;
+  }
+  .tabs button.ativo { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
+  .tabs button.met { border-color: #5c3215; color: var(--raio); }
+  .tabs button.met.ativo { background: var(--raio); color: #1a0a00; border-color: var(--raio); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
+  body.dock-on main { padding-bottom: 260px; }
+
+  .titulo h1 { margin: 2px 0 0; font-size: 26px; letter-spacing: -.02em; font-weight: 800; }
+  .titulo p { margin: 2px 0 12px; color: var(--mut); font-weight: 600; font-size: 14px; }
+
+  .aviso { border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: 15px; font-weight: 600; }
+  .aviso.deload { background: var(--warn-soft); border: 2px solid #a87a12; color: var(--warn); }
+  .aviso.volume { background: var(--acc-soft); border: 2px solid #4b3485; color: #d9cbff; }
+  .aviso small { display: block; font-weight: 500; margin-top: 2px; }
+
+  .dia-cab h2 { margin: 0; font-size: 24px; letter-spacing: -.02em; font-weight: 800; }
+  .dia-cab p { margin: 2px 0 12px; color: var(--mut); font-weight: 600; }
+  .met-nota { background: var(--raio-soft); border: 2px solid var(--raio); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: 14px; color: #fde0c8; }
+  .met-nota b { color: var(--raio); font-size: 15px; display: block; margin-bottom: 4px; }
+  .met-nota ul { margin: 4px 0 0; padding-left: 18px; }
+
+  .progresso { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
+  .progresso .linha { display: flex; justify-content: space-between; font-size: 14px; color: var(--mut); font-weight: 600; margin-bottom: 8px; }
+  .progresso .linha b { color: var(--txt); font-variant-numeric: tabular-nums; }
+  .barra { height: 12px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+  .barra > i { display: block; height: 100%; width: 0; background: var(--acc); border-radius: 99px; transition: width .3s ease; }
+
+  /* Andares */
+  .selo { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; padding: 6px 12px; border-radius: 99px; margin: 6px 0 10px; }
+  .selo.baixo { background: var(--baixo-soft); color: var(--baixo); }
+  .selo.cima { background: var(--cima-soft); color: var(--cima); }
+  .selo span { font-weight: 600; opacity: .85; }
+  .divisor {
+    margin: 22px 0 16px; padding: 14px; border-radius: var(--radius); text-align: center;
+    font-weight: 800; font-size: 18px; border: 3px dashed;
+  }
+  .divisor.cima { color: var(--cima); border-color: var(--cima); background: var(--cima-soft); }
+  .divisor.baixo { color: var(--baixo); border-color: var(--baixo); background: var(--baixo-soft); }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    transition: opacity .25s, transform .25s, border-color .25s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .card.aq { border-style: dashed; }
+  .card.concluido { opacity: .5; transform: scale(.985); border-color: #1d5a32; background: #0a120d; }
+  .card.concluido h3 { text-decoration: line-through; text-decoration-thickness: 2px; }
+  .card.pressionando { transform: scale(.97); }
+  .card-top { display: flex; gap: 10px; align-items: flex-start; }
+  .num { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--card2); display: grid; place-items: center; font-weight: 800; color: var(--mut); }
+  .card.concluido .num { background: var(--ok); color: #fff; }
+  .tt { flex: 1; min-width: 0; }
+  .card h3 { margin: 3px 0 8px; font-size: 18px; line-height: 1.25; font-weight: 800; }
+  .ok-badge { flex: none; display: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ok); color: #fff; place-items: center; font-weight: 900; font-size: 18px; }
+  .card.concluido .ok-badge { display: grid; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--card2); color: var(--txt); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chip.forte { background: var(--acc); color: #fff; }
+  .chip.biset { background: #fff; color: #000; letter-spacing: .04em; }
+  .tec { border: 0; font-size: 13px; font-weight: 800; letter-spacing: .03em; padding: 5px 10px; border-radius: 99px; text-transform: uppercase; }
+  .tec.drop-set { background: #3a1114; color: #ff8a8f; }
+  .tec.rest-pause { background: #10203f; color: #8ab4ff; }
+  .tec-exp { margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: 14px; background: var(--card2); }
+  details.dica { margin-top: 10px; }
+  details.dica summary {
+    list-style: none; color: var(--acc-txt); font-weight: 700; font-size: 15px; padding: 8px 0; display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
+  }
+  details.dica summary::-webkit-details-marker { display: none; }
+  details.dica summary::before { content: "▸"; display: inline-block; transition: transform .15s; }
+  details.dica[open] summary::before { transform: rotate(90deg); }
+  details.dica p { margin: 0; padding: 10px 12px; background: var(--card2); border-radius: 10px; font-size: 15px; }
+
+  .series { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .series .rot { font-size: 13px; color: var(--mut); font-weight: 700; width: 100%; }
+  .serie {
+    width: 56px; height: 56px; border-radius: 16px; border: 3px solid #4a4656; background: var(--card2);
+    font-size: 20px; font-weight: 800; color: var(--mut); display: grid; place-items: center;
+  }
+  .serie[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .serie[aria-pressed="true"]::after { content: "✓"; }
+  .serie[aria-pressed="true"] span { display: none; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    min-height: 52px; padding: 0 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--card);
+    font-weight: 800; font-size: 16px; flex: 1 1 auto;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.prim { background: var(--acc); color: #fff; border-color: var(--acc); }
+  .btn.play { background: #fff; color: #000; border-color: #fff; }
+  .btn.ok { background: var(--ok-soft); color: var(--ok-txt); border-color: #1d5a32; }
+  .btn.perigo { color: var(--coral); border-color: #5a2023; }
+  .btn.grande { min-height: 60px; font-size: 18px; width: 100%; }
+
+  .biset-ex { padding: 10px 0; border-top: 2px dashed var(--line); }
+  .biset-ex:first-of-type { border-top: 0; padding-top: 4px; }
+  .biset-ex h3 { margin-bottom: 6px; }
+  .letra { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--acc); color: #fff; font-size: 14px; margin-right: 6px; vertical-align: 2px; text-decoration: none; }
+  .card.biset { border-left: 6px solid var(--acc); }
+
+  .card.cardio { border-color: #1e4a6b; background: #07131d; }
+  .card.intervalo { border-color: #4b3485; }
+  .met .card.intervalo, .met .card.cardio { border-color: #5c3215; background: #120a04; }
+  .detalhe { margin: 0; color: var(--mut); font-size: 15px; font-weight: 500; }
+  .stepper { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 700; }
+  .stepper button { width: 52px; height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); font-size: 22px; font-weight: 800; }
+  .stepper output { min-width: 32px; text-align: center; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .lista-circ { margin: 10px 0 0; padding-left: 22px; font-size: 15px; }
+  .lista-circ li { margin: 5px 0; }
+  .lista-circ small { color: var(--mut); }
+
+  .fim-dia { display: grid; gap: 10px; margin-top: 22px; }
+
+  /* Guia */
+  .guia section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+  .guia h2 { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
+  .guia ul { margin: 0; padding-left: 20px; }
+  .guia li { margin: 6px 0; }
+  .semanas { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-bottom: 10px; }
+  .semanas button { min-height: 46px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font-weight: 800; font-size: 17px; }
+  .semanas button.ativo { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .semanas button.deload { border-color: #a87a12; }
+  .semanas button.deload.ativo { background: #f0b429; color: #3b2300; }
+  .semana-texto { background: var(--acc-soft); border-radius: 12px; padding: 12px 14px; font-weight: 600; color: #d9cbff; }
+  .semana-texto b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .hist { list-style: none; padding: 0 !important; margin: 0; }
+  .hist li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); margin: 0 !important; }
+  .hist li:first-child { border-top: 0; }
+  .hist .t { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .hist small { display: block; color: var(--mut); }
+  .vazio { color: var(--mut); }
+
+  /* ---------- Dock (rodapé de timers) ---------- */
+  #dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; color: #fff; background: var(--f-neutro);
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    transform: translateY(110%); transition: transform .25s ease, background .3s;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, .7); border-radius: 20px 20px 0 0;
+  }
+  #dock.on { transform: translateY(0); }
+  #dock.cor-forte { background: var(--f-forte); }
+  #dock.cor-leve { background: var(--f-leve); }
+  #dock.cor-trans { background: var(--f-trans); }
+  #dock.cor-desc { background: var(--f-desc); }
+  #dock.cor-neutro { background: var(--f-neutro); }
+  #dock.cor-fim { background: #1e1e24; }
+  .dk-in { max-width: 720px; margin: 0 auto; }
+  .dk-linha { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 700; opacity: .92; }
+  .dk-tit { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dk-rod { white-space: nowrap; background: rgba(255,255,255,.2); padding: 1px 8px; border-radius: 99px; }
+  .dk-fase { font-size: 40px; font-weight: 900; letter-spacing: .02em; line-height: 1.05; margin-top: 4px; }
+  .dk-nome { font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .dk-centro { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .dk-tempo { font-size: 52px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.02em; }
+  .dk-prox { font-size: 14px; opacity: .9; margin-top: 4px; font-weight: 600; }
+  .dk-barra { height: 8px; background: rgba(255,255,255,.25); border-radius: 99px; overflow: hidden; margin: 10px 0; }
+  .dk-barra i { display: block; height: 100%; background: #fff; width: 100%; }
+  .dk-btns { display: flex; gap: 8px; }
+  .dk-btns button {
+    flex: 1; min-height: 56px; border-radius: 14px; border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12);
+    color: #fff; font-weight: 800; font-size: 16px; white-space: nowrap; padding: 0 6px;
+  }
+  .dk-btns button.forte { background: #fff; color: #000; border-color: #fff; }
+  .dk-btns button.feito { background: #fff; color: var(--f-forte); border-color: #fff; font-size: 22px; flex: 2; }
+
+  /* Modal */
+  #modal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .75); display: grid; place-items: center; padding: 20px; }
+  .modal-box { background: var(--card); border-radius: 22px; padding: 26px 22px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6); border: 1px solid var(--line); }
+  .modal-box .icone { font-size: 56px; }
+  .modal-box h2 { margin: 6px 0; font-size: 24px; }
+  .modal-box p { margin: 0 0 18px; color: var(--mut); font-size: 16px; }
+  .modal-box .tempo { font-size: 36px; font-weight: 900; color: var(--acc-txt); margin-bottom: 18px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crono" id="crono">
+    <div class="crono-tempo" id="crono-tempo">0:00</div>
+    <div class="crono-meta" id="crono-meta-txt">Meta: 40 min + cardio</div>
+    <button type="button" class="play" id="crono-play" aria-label="Iniciar cronômetro">▶</button>
+    <button type="button" id="crono-zerar" aria-label="Zerar cronômetro">↺</button>
+    <button type="button" id="som" aria-label="Som">🔊</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main id="main"></main>
+
+<div id="dock" aria-live="polite"></div>
+
+<div id="modal" hidden>
+  <div class="modal-box">
+    <div class="icone">🎉</div>
+    <h2 id="modal-tit">Parabéns, Ju!</h2>
+    <p id="modal-txt"></p>
+    <div class="tempo" id="modal-tempo"></div>
+    <button type="button" class="btn prim grande" id="modal-ok">Valeu! 💪</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DADOS DO TREINO — edite aqui.
+
+   Bloco:      { andar: "baixo" | "cima", titulo, aquecimento?: true, itens: [...] }
+   Exercício:  { id, nome, series, reps, descanso (s), dica?, seg? (exercício por tempo),
+                 tecnicas?: [{ t: "drop-set" | "rest-pause", quando }],
+                 rpVolume?: true  → ganha rest-pause na última série nas semanas 5–7 }
+   Bi-set:     { tipo: "biset", id, series, descanso (após o par), exercicios: [{ nome, reps, dica?, tecnicas?, rpVolume? }] }
+   Cardio:     { tipo: "cardio", id, nome, opcoesMin: [8, 10], detalhe?, mais5Volume?: true }
+   Intervalos: { tipo: "intervalo", id, nome, programa: chave de PROGRAMAS, detalhe?, exercicios? }
+   ===================================================================== */
+const TREINO = {
+  titulo: "Treino da Ju",
+  subtitulo: "Emagrecimento · Avançada · 8 semanas",
+  metaMin: 40,
+  metaTexto: "Meta: 40 min + cardio",
+  semanaDeload: 4,
+  semanasVolume: [5, 6, 7],
+
+  tecnicas: {
+    "drop-set": "Ao chegar na falha, reduza a carga ~20–30% e continue sem descanso.",
+    "rest-pause": "Vá até a falha, pause 15 s e faça mais reps até falhar de novo. Com barra livre pesada, só com alguém dando segurança."
+  },
+
+  dias: [
+    {
+      id: "d1", aba: "Dia 1", nome: "Dia 1 – Superior",
+      blocos: [
+        { andar: "baixo", titulo: "Aquecimento · 4 min", aquecimento: true, itens: [
+          { id: "aq-rot", nome: "Rotação de braços", series: 1, seg: 30, descanso: 0 },
+          { id: "aq-elev", nome: "Elevação lateral com halter bem leve (1–2 kg)", series: 1, reps: "15", descanso: 0 },
+          { id: "aq-cruc", nome: "Crucifixo inverso com halter bem leve (1–2 kg)", series: 1, reps: "15", descanso: 0 },
+          { id: "aq-aprox", nome: "Séries de aproximação no supino", series: 2, reps: "leve", descanso: 45 }
+        ]},
+        { andar: "baixo", titulo: "Força", itens: [
+          { id: "supino", nome: "Supino reto com barra (ou halteres)", series: 4, reps: "6–8", descanso: 120, rpVolume: true,
+            dica: "Escápulas retraídas, pés firmes, descida em 2 s." },
+          { tipo: "biset", id: "bs-remada", series: 4, descanso: 90, exercicios: [
+            { nome: "Remada curvada com barra", reps: "8–10", rpVolume: true, dica: "Tronco ~45°, puxe a barra até o umbigo." },
+            { nome: "Desenvolvimento com halteres", reps: "8–10", dica: "Não arquear a lombar." }
+          ]},
+          { tipo: "biset", id: "bs-ombro", series: 3, descanso: 45, exercicios: [
+            { nome: "Elevação lateral com halteres", reps: "12–15", tecnicas: [{ t: "drop-set", quando: "última série" }],
+              dica: "Suba até a altura do ombro, sem balançar." },
+            { nome: "Crucifixo inverso com halteres", reps: "12–15" }
+          ]},
+          { tipo: "biset", id: "bs-braco", series: 3, descanso: 45, exercicios: [
+            { nome: "Rosca direta com barra W", reps: "10–12" },
+            { nome: "Tríceps na polia com corda", reps: "10–12" }
+          ]}
+        ]},
+        { andar: "cima", titulo: "Máquinas + cardio", itens: [
+          { id: "puxada", nome: "Puxada frontal", series: 3, reps: "8–10", descanso: 60,
+            tecnicas: [{ t: "rest-pause", quando: "última série" }],
+            dica: "Puxe com os cotovelos, segure 1 s embaixo. Rest-pause: falha, 15 s de pausa, reps até falhar de novo." },
+          { id: "peck", nome: "Peck deck", series: 2, reps: "12–15", descanso: 45, dica: "2 s de contração." },
+          { tipo: "cardio", id: "cardio", nome: "Esteira em subida", opcoesMin: [8, 10], detalhe: "Inclinação 10–12%, passo rápido." }
+        ]}
+      ]
+    },
+    {
+      id: "d2", aba: "Dia 2", nome: "Dia 2 – Inferior",
+      blocos: [
+        { andar: "baixo", titulo: "Aquecimento · 4 min", aquecimento: true, itens: [
+          { id: "aq-ponte", nome: "Ponte de glúteo", series: 1, reps: "15", descanso: 0 },
+          { id: "aq-agach", nome: "Agachamento sem carga", series: 1, reps: "15", descanso: 0 },
+          { id: "aq-aprox", nome: "Séries de aproximação no agachamento", series: 2, reps: "leve", descanso: 45 }
+        ]},
+        { andar: "baixo", titulo: "Força", itens: [
+          { id: "agach", nome: "Agachamento livre com barra", series: 4, reps: "6–8", descanso: 120,
+            dica: "Inspire e trave o abdômen antes de descer, coluna neutra." },
+          { id: "terra", nome: "Levantamento terra romeno com barra", series: 4, reps: "8–10", descanso: 90,
+            dica: "Barra colada nas coxas, desça até sentir o posterior." },
+          { tipo: "biset", id: "bs-afundo", series: 3, descanso: 75, exercicios: [
+            { nome: "Afundo reverso com halteres", reps: "10 por perna",
+              dica: "Passo para trás, no mesmo lugar; tronco levemente à frente e peso no calcanhar da perna da frente." },
+            { nome: "Elevação pélvica com halter", reps: "10–12",
+              dica: "Halter na horizontal sobre o quadril com uma toalha embaixo; segure 2–3 s em cima e desça devagar." }
+          ]}
+        ]},
+        { andar: "cima", titulo: "Máquinas + cardio", itens: [
+          { tipo: "biset", id: "bs-cadeiras", series: 3, descanso: 60, exercicios: [
+            { nome: "Cadeira extensora", reps: "12–15", tecnicas: [{ t: "drop-set", quando: "última série" }] },
+            { nome: "Cadeira flexora", reps: "12–15", tecnicas: [{ t: "drop-set", quando: "última série" }] }
+          ]},
+          { tipo: "biset", id: "bs-abdutora", series: 3, descanso: 45, exercicios: [
+            { nome: "Cadeira abdutora", reps: "15–20" },
+            { nome: "Panturrilha", reps: "15–20" }
+          ]},
+          { tipo: "cardio", id: "cardio", nome: "Bike", opcoesMin: [8, 10], detalhe: "Moderado a forte (pernas já pré-fadigadas, controle)." }
+        ]}
+      ]
+    },
+    {
+      id: "d3", aba: "Dia 3", nome: "Dia 3 – Full Body",
+      blocos: [
+        { andar: "baixo", titulo: "Aquecimento · 4 min", aquecimento: true, itens: [
+          { id: "aq-poli", nome: "Polichinelo", series: 1, seg: 60, descanso: 0 },
+          { id: "aq-agach", nome: "Agachamento sem carga", series: 1, reps: "15", descanso: 0 },
+          { id: "aq-ombro", nome: "Rotação de ombros", series: 1, seg: 30, descanso: 0 }
+        ]},
+        { andar: "baixo", titulo: "Força", itens: [
+          { id: "sumo", nome: "Agachamento sumô com halter pesado ou kettlebell", series: 4, reps: "8–10", descanso: 90 },
+          { tipo: "biset", id: "bs-supino", series: 4, descanso: 75, exercicios: [
+            { nome: "Supino inclinado com halteres", reps: "8–10" },
+            { nome: "Remada unilateral com halter", reps: "8–10 por lado" }
+          ]},
+          { tipo: "biset", id: "bs-arnold", series: 3, descanso: 60, exercicios: [
+            { nome: "Desenvolvimento Arnold", reps: "10–12" },
+            { nome: "Face pull na polia", reps: "15", dica: "Puxe até a testa abrindo as mãos." }
+          ]},
+          { id: "afundo", nome: "Afundo andando com halteres", series: 3, reps: "12 passos por perna", descanso: 60,
+            dica: "Alternativa se faltar espaço: afundo estático com halteres, 3×10 por perna." }
+        ]},
+        { andar: "cima", titulo: "Máquinas + core + cardio", itens: [
+          { tipo: "biset", id: "bs-coice", series: 3, descanso: 45, exercicios: [
+            { nome: "Coice de glúteo na máquina", reps: "12 por perna" },
+            { nome: "Abdominal na polia", reps: "15", dica: "Enrole a coluna, não puxe com os braços." }
+          ]},
+          { id: "prancha", nome: "Prancha (com anilha nas costas, se tiver)", series: 3, seg: 40, descanso: 30 },
+          { tipo: "cardio", id: "cardio", nome: "Elíptico", opcoesMin: [8, 10], detalhe: "Ritmo forte." }
+        ]}
+      ]
+    },
+    {
+      id: "d4", aba: "Dia 4", nome: "Dia 4 – Cardio intervalado",
+      sub: "Só andar de cima · ~35 min",
+      blocos: [
+        { andar: "cima", titulo: "~35 min", itens: [
+          { tipo: "intervalo", id: "hiit", nome: "Intervalado na esteira inclinada ou bike", programa: "d4",
+            detalhe: "5 min aquecimento → tiros de 40 s forte / 80 s leve → 10 min elíptico moderado → 5 min desaquecimento." }
+        ]}
+      ]
+    },
+    {
+      id: "d5", aba: "Dia 5", nome: "Dia 5 – Cardio contínuo",
+      sub: "Só andar de cima · 40–50 min",
+      blocos: [
+        { andar: "cima", titulo: "40–50 min", itens: [
+          { tipo: "cardio", id: "continuo", nome: "Cardio contínuo", opcoesMin: [40, 45, 50], mais5Volume: true,
+            detalhe: "Ritmo moderado e sustentável (consegue falar frases curtas). Pode alternar caminhada inclinada e elíptico a cada 15 min." }
+        ]}
+      ]
+    },
+    {
+      id: "met", aba: "⚡ Metabólico", nome: "⚡ Metabólico – Full Body", metabolico: true,
+      sub: "Treino à parte · opcional · 40 min",
+      notas: [
+        "Como encaixar: como 6º dia (nesse caso o Dia 4 vira cardio contínuo) ou no lugar do Dia 4.",
+        "Não fazer no dia seguinte ao Dia 2.",
+        "Carga ~60–65% da usada nos treinos de força; se a técnica cair, aumente o descanso entre voltas."
+      ],
+      blocos: [
+        { andar: "cima", titulo: "~14 min", itens: [
+          { tipo: "intervalo", id: "abertura", nome: "Abertura na bike", programa: "abertura",
+            detalhe: "4 min de bike progressiva + 4 tiros de 30 s forte / 30 s leve." },
+          { tipo: "intervalo", id: "emom", nome: "EMOM 6 min", programa: "emom",
+            detalhe: "Minuto ímpar: cadeira extensora 15 reps · Minuto par: puxada frontal 12 reps." }
+        ]},
+        { andar: "baixo", titulo: "Circuito B · ~24 min", itens: [
+          { tipo: "intervalo", id: "circuito", nome: "Circuito B", programa: "circuito",
+            detalhe: "Toque “Feito” ao terminar cada exercício → 15 s de transição. 75 s de descanso entre voltas.",
+            exercicios: [
+              { nome: "Thruster com halteres", reps: "12", obs: "agachamento + desenvolvimento" },
+              { nome: "Remada renegada", reps: "8 por lado", obs: "prancha + remada com halteres" },
+              { nome: "Afundo alternado com salto", reps: "10 por perna", obs: "ou sem salto, com halteres" },
+              { nome: "Levantamento terra romeno com halteres", reps: "12" },
+              { nome: "Supino com halteres", reps: "12" },
+              { nome: "Swing com kettlebell ou halter", reps: "20" }
+            ]},
+          { tipo: "cardio", id: "calma", nome: "Volta à calma", opcoesMin: [2], detalhe: "Caminhada leve e respiração." }
+        ]}
+      ]
+    }
+  ],
+
+  guia: {
+    progressao: [
+      { semanas: [1, 2, 3], titulo: "Semanas 1–3 · Dupla progressão",
+        texto: "Quando completar o máximo de reps em todas as séries, sobe a carga. Exercícios principais com 1–2 reps “sobrando”; acessórios até a falha na última série." },
+      { semanas: [4], titulo: "Semana 4 · Deload",
+        texto: "Mesmas cargas, 40% menos séries, sem técnicas de intensidade." },
+      { semanas: [5, 6, 7], titulo: "Semanas 5–7 · Intensificação",
+        texto: "Descanso dos bi-sets 15 s menor; rest-pause também na última série do supino e da remada; cardio dos dias 4 e 5 +5 min; Metabólico com 5 voltas no circuito B." },
+      { semanas: [8], titulo: "Semana 8 · Reavaliação",
+        texto: "Reavaliar medidas (cintura/quadril), fotos e cargas dos exercícios principais. Se as cargas caíram muito, o déficit está agressivo demais." }
+    ],
+    emagrecimento: [
+      "O resultado depende principalmente do déficit calórico: 300–500 kcal abaixo da manutenção.",
+      "Proteína alta: 1,8–2,2 g/kg.",
+      "8–10 mil passos por dia e sono de qualidade.",
+      "Para números exatos, procure um nutricionista."
+    ],
+    seguranca: [
+      "Aquecimento e volta à calma em todos os treinos; séries de aproximação antes de agachamento, terra e supino.",
+      "Pare se sentir dor aguda na articulação; se persistir, procure um médico ou fisioterapeuta.",
+      "Rest-pause e drop-set só com técnica boa; em exercícios com barra livre e pesada, use só com alguém dando segurança ou deixe de fora.",
+      "No Metabólico: em caso de tontura ou enjoo, pare, sente e hidrate. Chegue alimentada."
+    ]
+  }
+};
+
+/* Programas dos timers de intervalo. Cada fase: { rotulo, nome, seg (null = manual, termina no "Feito"), cor, rodada, total, rotRodada, proximo } */
+const PROGRAMAS = {
+  d4: { titulo: "Intervalado", ajuste: { campo: "tiros", rotulo: "Tiros", min: 4, max: 12, padrao: () => 8 },
+    fases(ctx) {
+      const f = [{ rotulo: "AQUECIMENTO", nome: "Ritmo leve, aumentando aos poucos", seg: 300, cor: "leve" }];
+      for (let i = 1; i <= ctx.tiros; i++) {
+        f.push({ rotulo: "FORTE", nome: "Tiro forte", seg: 40, cor: "forte", rodada: i, total: ctx.tiros, rotRodada: "Tiro" });
+        f.push({ rotulo: "LEVE", nome: "Recupere", seg: 80, cor: "leve", rodada: i, total: ctx.tiros, rotRodada: "Tiro" });
+      }
+      f.push({ rotulo: "ELÍPTICO", nome: "Ritmo moderado", seg: (10 + ctx.extraMin) * 60, cor: "neutro" });
+      f.push({ rotulo: "DESAQUECIMENTO", nome: "Bem leve", seg: 300, cor: "desc" });
+      return f;
+    }},
+  abertura: { titulo: "Abertura na bike",
+    fases() {
+      const f = [{ rotulo: "LEVE", nome: "Bike progressiva", seg: 240, cor: "leve" }];
+      for (let i = 1; i <= 4; i++) {
+        f.push({ rotulo: "FORTE", nome: "Tiro na bike", seg: 30, cor: "forte", rodada: i, total: 4, rotRodada: "Tiro" });
+        f.push({ rotulo: "LEVE", nome: "Pedale leve", seg: 30, cor: "leve", rodada: i, total: 4, rotRodada: "Tiro" });
+      }
+      return f;
+    }},
+  emom: { titulo: "EMOM 6 min",
+    fases() {
+      const f = [];
+      for (let m = 1; m <= 6; m++) {
+        const impar = m % 2 === 1;
+        f.push({ rotulo: impar ? "EXTENSORA" : "PUXADA", nome: impar ? "Cadeira extensora – 15 reps" : "Puxada frontal – 12 reps",
+          seg: 60, cor: impar ? "forte" : "neutro", rodada: m, total: 6, rotRodada: "Minuto",
+          proximo: m < 6 ? (impar ? "Puxada frontal – 12 reps" : "Cadeira extensora – 15 reps") : "Fim do EMOM" });
+      }
+      return f;
+    }},
+  circuito: { titulo: "Circuito B", ajuste: { campo: "voltas", rotulo: "Voltas", min: 1, max: 6, padrao: ctx => ctx.volume ? 5 : 4 },
+    fases(ctx, item) {
+      const ex = item.exercicios, V = ctx.voltas, f = [];
+      const txt = e => `${e.nome} – ${e.reps}`;
+      for (let v = 1; v <= V; v++) {
+        ex.forEach((e, k) => {
+          const prox = ex[k + 1] ? txt(ex[k + 1]) : (v < V ? `Descanso, depois ${txt(ex[0])}` : "Fim do circuito");
+          f.push({ rotulo: "FORTE", nome: txt(e), seg: null, cor: "forte", rodada: v, total: V, rotRodada: "Volta", proximo: prox, exN: `${k + 1}/${ex.length}` });
+          if (ex[k + 1]) f.push({ rotulo: "TRANSIÇÃO", nome: `Prepare: ${ex[k + 1].nome}`, seg: 15, cor: "trans", rodada: v, total: V, rotRodada: "Volta", proximo: txt(ex[k + 1]) });
+        });
+        if (v < V) f.push({ rotulo: "DESCANSO", nome: "Respire e hidrate", seg: 75, cor: "desc", rodada: v, total: V, rotRodada: "Volta", proximo: `Volta ${v + 1}: ${txt(ex[0])}` });
+      }
+      return f;
+    }}
+};
+
+/* ===================================================================== */
+const KEY = "treino-ju-v1";
+const ABAS = [...TREINO.dias.map(d => d.id), "guia"];
+const $ = (s, e = document) => e.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = ms => {
+  const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+};
+
+/* ---------- Estado ---------- */
+function padrao() {
+  return { aba: "d1", semana: 1, mudo: false, checks: {}, crono: { inicio: null, acum: 0 }, timer: null, historico: [], cfg: { tiros: null, voltas: null } };
+}
+function carregar() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!s || typeof s !== "object") return padrao();
+    const p = padrao();
+    return {
+      aba: ABAS.includes(s.aba) ? s.aba : p.aba,
+      semana: s.semana >= 1 && s.semana <= 8 ? s.semana : 1,
+      mudo: !!s.mudo,
+      checks: s.checks && typeof s.checks === "object" ? s.checks : {},
+      crono: s.crono && typeof s.crono === "object" ? { inicio: s.crono.inicio || null, acum: +s.crono.acum || 0 } : p.crono,
+      timer: s.timer && Array.isArray(s.timer.fases) ? s.timer : null,
+      historico: Array.isArray(s.historico) ? s.historico : [],
+      cfg: Object.assign(p.cfg, s.cfg || {})
+    };
+  } catch (e) { console.warn("Falha ao carregar", e); return padrao(); }
+}
+let erroSalvar = false;
+function salvar() {
+  try { localStorage.setItem(KEY, JSON.stringify(E)); erroSalvar = false; }
+  catch (e) { console.warn("Falha ao salvar", e); if (!erroSalvar) { erroSalvar = true; alert("Não foi possível salvar no aparelho (armazenamento indisponível)."); } }
+}
+let E = carregar();
+
+/* ---------- Regras de semana ---------- */
+const deload = () => E.semana === TREINO.semanaDeload;
+const volume = () => TREINO.semanasVolume.includes(E.semana);
+function dia(id) { return TREINO.dias.find(d => d.id === id); }
+function itensDia(d) { return d.blocos.flatMap(b => b.itens.map(it => Object.assign({ _aq: !!b.aquecimento }, it))); }
+function item(diaId, itemId) { return itensDia(dia(diaId)).find(i => i.id === itemId); }
+function seriesEf(it) {
+  if (it.tipo === "cardio" || it.tipo === "intervalo") return 1;
+  if (deload() && !it._aq) return Math.max(1, Math.round(it.series * 0.6));
+  return it.series;
+}
+function descansoEf(it) {
+  let d = it.descanso || 0;
+  if (it.tipo === "biset" && volume()) d = Math.max(0, d - 15);
+  return d;
+}
+function tecnicasEf(ex) {
+  if (deload()) return [];
+  const t = [...(ex.tecnicas || [])];
+  if (volume() && ex.rpVolume && !t.some(x => x.t === "rest-pause")) t.push({ t: "rest-pause", quando: "última série" });
+  return t;
+}
+function minutosCardio(it) { return it.opcoesMin.map(m => m + (volume() && it.mais5Volume ? 5 : 0)); }
+function ctxPrograma() {
+  const ctx = { volume: volume(), extraMin: volume() ? 5 : 0 };
+  ctx.tiros = E.cfg.tiros ?? PROGRAMAS.d4.ajuste.padrao(ctx);
+  ctx.voltas = E.cfg.voltas ?? PROGRAMAS.circuito.ajuste.padrao(ctx);
+  return ctx;
+}
+
+/* ---------- Checks ---------- */
+function checks(diaId, itemId) {
+  E.checks[diaId] ??= {};
+  return (E.checks[diaId][itemId] ??= []);
+}
+function feitoItem(diaId, it) {
+  const c = E.checks[diaId]?.[it.id] || [];
+  const n = seriesEf(it);
+  for (let i = 0; i < n; i++) if (!c[i]) return false;
+  return true;
+}
+function progressoDia(diaId) {
+  let tot = 0, ok = 0;
+  for (const it of itensDia(dia(diaId))) {
+    const n = seriesEf(it), c = E.checks[diaId]?.[it.id] || [];
+    tot += n; for (let i = 0; i < n; i++) if (c[i]) ok++;
+  }
+  return { tot, ok, pct: tot ? Math.round(ok / tot * 100) : 0 };
+}
+
+/* ---------- Render ---------- */
+function renderTabs() {
+  $("#tabs").innerHTML = ABAS.map(a => {
+    const d = dia(a);
+    const rot = d ? d.aba : "Guia";
+    return `<button type="button" data-aba="${a}" class="${a === E.aba ? "ativo" : ""} ${d && d.metabolico ? "met" : ""}">${esc(rot)}</button>`;
+  }).join("");
+  const at = $("#tabs .ativo");
+  if (at) at.scrollIntoView({ inline: "center", block: "nearest" });
+}
+
+function avisoSemana() {
+  if (deload()) return `<div class="aviso deload">⚠️ Semana de deload: mesmas cargas, 40% menos séries, sem técnicas de intensidade.<small>As séries abaixo já estão reduzidas.</small></div>`;
+  if (volume()) return `<div class="aviso volume">Semana ${E.semana} · intensificação<small>Bi-sets com 15 s a menos de descanso · rest-pause no supino e na remada · cardio dos dias 4 e 5 +5 min · circuito B com 5 voltas.</small></div>`;
+  return "";
+}
+
+let uid = 0;
+function tecHTML(ex) {
+  return tecnicasEf(ex).map(t => {
+    const id = "tec" + (++uid);
+    return `<button type="button" class="tec ${t.t}" data-acao="tec" data-alvo="${id}">${t.t}${t.quando ? " · " + esc(t.quando) : ""}</button>
+      <div class="tec-exp" id="${id}" hidden>${esc(TREINO.tecnicas[t.t] || "")}</div>`;
+  }).join("");
+}
+function dicaHTML(dica) {
+  return dica ? `<details class="dica"><summary>Dica de execução</summary><p>${esc(dica)}</p></details>` : "";
+}
+function seriesHTML(diaId, it, rotulo) {
+  const n = seriesEf(it), c = E.checks[diaId]?.[it.id] || [];
+  let h = rotulo ? `<span class="rot">${rotulo}</span>` : "";
+  for (let i = 0; i < n; i++)
+    h += `<button type="button" class="serie" data-acao="serie" data-item="${it.id}" data-i="${i}" aria-pressed="${!!c[i]}" aria-label="Série ${i + 1}"><span>${i + 1}</span></button>`;
+  return `<div class="series">${h}</div>`;
+}
+function botaoFeito(diaId, it) {
+  return `<button type="button" class="btn ok" data-acao="feito" data-item="${it.id}">${feitoItem(diaId, it) ? "↺ Desfazer" : "✓ Feito"}</button>`;
+}
+
+function cardHTML(diaId, it, num) {
+  const feito = feitoItem(diaId, it);
+  const n = seriesEf(it);
+  const base = `data-item="${it.id}" data-num="${num || ""}" data-lp`;
+  const numHTML = `<span class="num">${num || "•"}</span>`;
+  const okHTML = `<span class="ok-badge">✓</span>`;
+
+  if (it.tipo === "biset") {
+    const desc = descansoEf(it);
+    const exs = it.exercicios.map((ex, k) => `<div class="biset-ex">
+        <h3><span class="letra">${"ab"[k]}</span>${esc(ex.nome)}</h3>
+        <div class="chips"><span class="chip forte">${n}×${esc(ex.reps)}</span>${tecHTML(ex)}</div>
+        ${dicaHTML(ex.dica)}
+      </div>`).join("");
+    return `<article class="card biset ${feito ? "concluido" : ""}" ${base}>
+      <div class="card-top">${numHTML}<div class="tt">
+        <div class="chips"><span class="chip biset">BI-SET</span><span class="chip">${n} séries</span><span class="chip">⏱ ${desc} s após o par</span></div>
+      </div>${okHTML}</div>
+      ${exs}
+      ${seriesHTML(diaId, it, "Cada série marca os dois (a + b)")}
+      <div class="acoes">${botaoFeito(diaId, it)}</div>
+    </article>`;
+  }
+
+  if (it.tipo === "cardio") {
+    const mins = minutosCardio(it);
+    const rot = mins.length > 1 ? `${mins[0]}–${mins[mins.length - 1]} min` : `${mins[0]} min`;
+    return `<article class="card cardio ${feito ? "concluido" : ""}" ${base}>
+      <div class="card-top">${numHTML}<div class="tt">
+        <h3>🏃‍♀️ ${esc(it.nome)}</h3>
+        <div class="chips"><span class="chip forte">${rot}</span>${volume() && it.mais5Volume ? '<span class="chip">+5 min (sem. 5–7)</span>' : ""}</div>
+      </div>${okHTML}</div>
+      ${it.detalhe ? `<p class="detalhe" style="margin-top:8px">${esc(it.detalhe)}</p>` : ""}
+      <div class="acoes">${mins.map(m => `<button type="button" class="btn play" data-acao="cardio" data-item="${it.id}" data-min="${m}">▶ ${m} min</button>`).join("")}${botaoFeito(diaId, it)}</div>
+    </article>`;
+  }
+
+  if (it.tipo === "intervalo") {
+    const prog = PROGRAMAS[it.programa];
+    const ctx = ctxPrograma();
+    const fases = prog.fases(ctx, it);
+    const temManual = fases.some(f => f.seg === null);
+    const totalS = fases.reduce((a, f) => a + (f.seg || 0), 0);
+    const aj = prog.ajuste;
+    return `<article class="card intervalo ${feito ? "concluido" : ""}" ${base}>
+      <div class="card-top">${numHTML}<div class="tt">
+        <h3>⏱️ ${esc(it.nome)}</h3>
+        <div class="chips"><span class="chip forte">${temManual ? `${ctx.voltas} voltas` : "≈ " + Math.round(totalS / 60) + " min"}</span><span class="chip">Timer de intervalos</span></div>
+      </div>${okHTML}</div>
+      ${it.detalhe ? `<p class="detalhe" style="margin-top:8px">${esc(it.detalhe)}</p>` : ""}
+      ${it.exercicios ? `<ol class="lista-circ">${it.exercicios.map(e => `<li><b>${esc(e.nome)}</b> – ${esc(e.reps)}${e.obs ? ` <small>(${esc(e.obs)})</small>` : ""}</li>`).join("")}</ol>` : ""}
+      ${aj ? `<div class="stepper"><span>${aj.rotulo}:</span>
+        <button type="button" data-acao="ajuste" data-campo="${aj.campo}" data-delta="-1" aria-label="Menos">−</button>
+        <output>${ctx[aj.campo]}</output>
+        <button type="button" data-acao="ajuste" data-campo="${aj.campo}" data-delta="1" aria-label="Mais">+</button></div>` : ""}
+      <div class="acoes"><button type="button" class="btn play" data-acao="intervalo" data-item="${it.id}">▶ Iniciar</button>${botaoFeito(diaId, it)}</div>
+    </article>`;
+  }
+
+  // exercício simples
+  const desc = descansoEf(it);
+  const reps = it.seg ? `${it.seg} s` : it.reps;
+  return `<article class="card ${it._aq ? "aq" : ""} ${feito ? "concluido" : ""}" ${base}>
+    <div class="card-top">${numHTML}<div class="tt">
+      <h3>${esc(it.nome)}</h3>
+      <div class="chips"><span class="chip forte">${n}×${esc(reps)}</span>${desc ? `<span class="chip">⏱ ${desc} s</span>` : ""}${tecHTML(it)}</div>
+    </div>${okHTML}</div>
+    ${dicaHTML(it.dica)}
+    ${seriesHTML(diaId, it)}
+    <div class="acoes">${it.seg ? `<button type="button" class="btn play" data-acao="tempo" data-item="${it.id}">▶ Iniciar ${it.seg} s</button>` : ""}${botaoFeito(diaId, it)}</div>
+  </article>`;
+}
+
+function renderDia() {
+  const d = dia(E.aba);
+  uid = 0;
+  let h = `<div class="titulo"><h1>${esc(TREINO.titulo)}</h1><p>${esc(TREINO.subtitulo)} · Semana ${E.semana}</p></div>`;
+  h += avisoSemana();
+  h += `<div class="dia-cab"><h2>${esc(d.nome)}</h2>${d.sub ? `<p>${esc(d.sub)}</p>` : ""}</div>`;
+  if (d.metabolico) h += `<div class="met-nota"><b>⚡ Opcional · fora da divisão fixa</b><ul>${d.notas.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+  h += `<div class="progresso"><div class="linha"><span>Progresso do dia</span><b id="prog-txt"></b></div><div class="barra"><i id="prog-barra"></i></div></div>`;
+
+  let num = 0, andarAnt = null;
+  d.blocos.forEach(b => {
+    if (andarAnt && andarAnt !== b.andar)
+      h += `<div class="divisor ${b.andar}">${b.andar === "cima" ? "⬆️ Suba para o andar de cima" : "⬇️ Desça para o andar de baixo"}</div>`;
+    h += `<div class="selo ${b.andar}">${b.andar === "cima" ? "⬆️ Andar de cima" : "⬇️ Andar de baixo"}${b.titulo ? ` <span>· ${esc(b.titulo)}</span>` : ""}</div>`;
+    b.itens.forEach(raw => {
+      const it = Object.assign({ _aq: !!b.aquecimento }, raw);
+      h += cardHTML(d.id, it, b.aquecimento ? 0 : ++num);
+    });
+    andarAnt = b.andar;
+  });
+
+  h += `<div class="fim-dia">
+    <button type="button" class="btn prim grande" data-acao="concluir">🏁 Concluir treino</button>
+    <button type="button" class="btn perigo" data-acao="recomecar">↺ Recomeçar (limpar checks do dia)</button>
+  </div>`;
+  const main = $("#main");
+  main.className = d.metabolico ? "met" : "";
+  main.innerHTML = h;
+  atualizarProgresso();
+}
+
+function rerenderCard(itemId) {
+  const el = document.querySelector(`#main [data-item="${itemId}"][data-lp]`);
+  const d = dia(E.aba);
+  if (!el || !d) return;
+  const it = item(d.id, itemId);
+  if (!it) return;
+  const abertos = [...el.querySelectorAll("details")].map(x => x.open);
+  const tmp = document.createElement("div");
+  tmp.innerHTML = cardHTML(d.id, it, +el.dataset.num || 0);
+  const novo = tmp.firstElementChild;
+  [...novo.querySelectorAll("details")].forEach((x, i) => { if (abertos[i]) x.open = true; });
+  el.replaceWith(novo);
+  atualizarProgresso();
+}
+
+function atualizarProgresso() {
+  if (!dia(E.aba)) return;
+  const p = progressoDia(E.aba);
+  const t = $("#prog-txt"), b = $("#prog-barra");
+  if (t) t.textContent = `${p.ok}/${p.tot} séries · ${p.pct}%`;
+  if (b) b.style.width = p.pct + "%";
+}
+
+function renderGuia() {
+  const g = TREINO.guia;
+  const atual = g.progressao.find(p => p.semanas.includes(E.semana));
+  let sem = "";
+  for (let w = 1; w <= 8; w++)
+    sem += `<button type="button" data-acao="semana" data-w="${w}" class="${w === E.semana ? "ativo" : ""} ${w === TREINO.semanaDeload ? "deload" : ""}" aria-pressed="${w === E.semana}">${w}</button>`;
+  const hist = E.historico.slice().reverse().map(h => {
+    const dt = new Date(h.data);
+    const data = dt.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " · " + dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    return `<li><div><b>${esc(h.dia)}</b><small>${esc(data)} · sem. ${esc(h.semana || "")} · ${esc(h.pct ?? "")}% das séries</small></div><span class="t">${fmt(h.ms)}</span></li>`;
+  }).join("");
+  $("#main").className = "";
+  $("#main").innerHTML = `<div class="titulo"><h1>${esc(TREINO.titulo)}</h1><p>${esc(TREINO.subtitulo)}</p></div>
+  <div class="guia">
+    <section><h2>📅 Semana atual</h2>
+      <div class="semanas">${sem}</div>
+      <div class="semana-texto"><b>${esc(atual.titulo)}</b>${esc(atual.texto)}</div>
+    </section>
+    <section><h2>📈 Progressão</h2><ul>${g.progressao.map(p => `<li><b>${esc(p.titulo)}:</b> ${esc(p.texto)}</li>`).join("")}</ul></section>
+    <section><h2>🗓️ Histórico</h2>${hist ? `<ul class="hist">${hist}</ul>` : `<p class="vazio">Nenhum treino concluído ainda. Toque em “Concluir treino” no fim de cada sessão.</p>`}</section>
+    <section><h2>🔥 Emagrecimento</h2><ul>${g.emagrecimento.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
+    <section><h2>🛡️ Segurança</h2><ul>${g.seguranca.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
+  </div>`;
+}
+
+function render() {
+  renderTabs();
+  if (E.aba === "guia") renderGuia(); else renderDia();
+}
+
+/* ---------- Áudio, vibração, wake lock ---------- */
+let audio = null;
+function prepararAudio() {
+  try {
+    if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC(); }
+    if (audio && audio.state === "suspended") audio.resume();
+  } catch (e) { /* sem áudio */ }
+}
+function bipe(freq, dur, vol = 0.35) {
+  if (E.mudo || !audio) return;
+  try {
+    const t0 = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.setValueAtTime(vol, t0 + dur - 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(audio.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch (e) { /* ignora */ }
+}
+const bipeCurto = () => bipe(1046, 0.12);
+const bipeLongo = () => bipe(784, 0.8, 0.45);
+function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignora */ } }
+
+let wake = null, pedindoWake = false;
+async function atualizarWake() {
+  const t = E.timer;
+  const precisa = (t && !t.pausadoEm && !t.concluido) || !!E.crono.inicio;
+  try {
+    if (precisa && !wake && !pedindoWake && document.visibilityState === "visible" && "wakeLock" in navigator) {
+      pedindoWake = true;
+      wake = await navigator.wakeLock.request("screen");
+      wake.addEventListener("release", () => { wake = null; });
+    } else if (!precisa && wake) {
+      const w = wake; wake = null; await w.release();
+    }
+  } catch (e) { wake = null; }
+  finally { pedindoWake = false; }
+}
+
+/* ---------- Cronômetro do treino ---------- */
+const tempoCrono = () => E.crono.acum + (E.crono.inicio ? Date.now() - E.crono.inicio : 0);
+function cronoPlay() {
+  if (E.crono.inicio) { E.crono.acum = tempoCrono(); E.crono.inicio = null; }
+  else E.crono.inicio = Date.now();
+  salvar(); atualizarCrono(); atualizarWake();
+}
+function cronoZerar(perguntar = true) {
+  if (perguntar && tempoCrono() > 0 && !confirm("Zerar o cronômetro do treino?")) return;
+  E.crono = { inicio: null, acum: 0 };
+  salvar(); atualizarCrono(); atualizarWake();
+}
+function atualizarCrono() {
+  const ms = tempoCrono();
+  $("#crono-tempo").textContent = fmt(ms);
+  $("#crono").classList.toggle("passou", ms >= TREINO.metaMin * 60000);
+  $("#crono-meta-txt").textContent = ms >= TREINO.metaMin * 60000 ? `Passou de ${TREINO.metaMin} min · hora do cardio!` : TREINO.metaTexto;
+  const b = $("#crono-play");
+  b.textContent = E.crono.inicio ? "⏸" : "▶";
+  b.setAttribute("aria-label", E.crono.inicio ? "Pausar cronômetro" : "Iniciar cronômetro");
+  $("#som").textContent = E.mudo ? "🔇" : "🔊";
+}
+function autoIniciarCrono() { if (!E.crono.inicio && E.crono.acum === 0) { E.crono.inicio = Date.now(); atualizarCrono(); } }
+
+/* ---------- Motor de timers (descanso, tempo, intervalos) ----------
+   Tudo calculado por Date.now(): se a tela bloquear, ao voltar as fases são "alcançadas". */
+function iniciarTimer(modo, fases, ref, titulo) {
+  const now = Date.now();
+  E.timer = { modo, fases, idx: 0, ref, titulo, ini: now, fim: fases[0].seg ? now + fases[0].seg * 1000 : null, pausadoEm: null, bip3: false, concluido: false, fimEm: null };
+  salvar(); renderDock(); atualizarWake();
+}
+function irParaFase(idx, inicio) {
+  const t = E.timer;
+  t.idx = idx; t.ini = inicio; t.bip3 = false;
+  const f = t.fases[idx];
+  t.fim = f.seg ? inicio + f.seg * 1000 : null;
+}
+function avancarFase() {
+  const t = E.timer; if (!t || t.concluido) return;
+  if (t.pausadoEm) continuar();
+  if (t.idx >= t.fases.length - 1) return concluirTimer();
+  irParaFase(t.idx + 1, Date.now());
+  bipeLongo(); vibrar(200);
+  salvar(); renderDock();
+}
+function concluirTimer() {
+  const t = E.timer;
+  t.concluido = true; t.fimEm = Date.now(); t.fim = null;
+  bipeLongo(); vibrar([300, 120, 300, 120, 300]);
+  const ref = t.ref;
+  if (ref && t.modo !== "descanso") {
+    const c = checks(ref.dia, ref.item);
+    if (ref.serie !== undefined) c[ref.serie] = true; else c[0] = true;
+    salvar();
+    if (E.aba === ref.dia) rerenderCard(ref.item);
+    // exercício por tempo com séries: inicia o descanso automaticamente
+    if (ref.serie !== undefined) {
+      const it = item(ref.dia, ref.item);
+      const desc = descansoEf(it);
+      const faltam = c.slice(0, seriesEf(it)).filter(Boolean).length < seriesEf(it);
+      if (desc && faltam) return iniciarDescanso(desc, `Descanso · ${it.nome}`);
+    }
+  }
+  salvar(); renderDock(); atualizarWake();
+}
+function fecharTimer() { E.timer = null; salvar(); renderDock(); atualizarWake(); }
+function pausar() { const t = E.timer; if (t && !t.pausadoEm && !t.concluido) { t.pausadoEm = Date.now(); salvar(); renderDock(); atualizarWake(); } }
+function continuar() {
+  const t = E.timer; if (!t || !t.pausadoEm) return;
+  const d = Date.now() - t.pausadoEm;
+  t.ini += d; if (t.fim) t.fim += d; t.pausadoEm = null;
+  salvar(); renderDock(); atualizarWake();
+}
+function ajustar(seg) {
+  const t = E.timer; if (!t || !t.fim || t.concluido) return;
+  const ref = t.pausadoEm || Date.now();
+  t.fim = Math.max(ref + 1000, t.fim + seg * 1000);
+  if (t.fim - ref > 3000) t.bip3 = false;
+  salvar(); atualizarDock();
+}
+function iniciarDescanso(seg, titulo) {
+  iniciarTimer("descanso", [{ rotulo: "DESCANSO", nome: "", seg, cor: "neutro" }], null, titulo);
+}
+function timerOcupado() { const t = E.timer; return t && !t.concluido && t.modo !== "descanso"; }
+
+function tick() {
+  const t = E.timer;
+  if (!t) return;
+  const now = Date.now();
+  if (t.concluido) {
+    if (now - t.fimEm > 4000) fecharTimer();
+    return;
+  }
+  if (t.pausadoEm) return atualizarDock();
+  let avancou = 0;
+  while (t.fim && now >= t.fim) {
+    if (t.idx >= t.fases.length - 1) return concluirTimer();
+    irParaFase(t.idx + 1, t.fim);
+    avancou++;
+  }
+  if (avancou) { bipeLongo(); vibrar(250); salvar(); renderDock(); }
+  if (t.fim && !t.bip3) {
+    const resta = (t.fim - now) / 1000;
+    if (resta <= 3 && resta > 0) { t.bip3 = true; bipeCurto(); vibrar(80); }
+  }
+  atualizarDock();
+}
+
+let chaveDock = "";
+function renderDock() {
+  const el = $("#dock"), t = E.timer;
+  if (!t) { el.className = ""; document.body.classList.remove("dock-on"); chaveDock = ""; return; }
+  const f = t.fases[t.idx], prox = t.fases[t.idx + 1];
+  chaveDock = `${t.modo}|${t.idx}|${!!t.pausadoEm}|${t.concluido}`;
+  const manual = f.seg === null && !t.concluido;
+  el.className = `on cor-${t.concluido ? "fim" : (f.cor || "neutro")}`;
+  document.body.classList.add("dock-on");
+  let proxTxt = "";
+  if (!t.concluido && t.modo === "intervalo") proxTxt = f.proximo || (prox ? `${prox.rotulo.charAt(0) + prox.rotulo.slice(1).toLowerCase()} · ${prox.nome}` : "Última fase");
+
+  let btns;
+  if (t.concluido) btns = `<button type="button" class="forte" data-dk="fechar">Fechar</button>`;
+  else if (t.modo === "descanso") btns = `<button type="button" data-dk="menos">−15 s</button><button type="button" data-dk="mais">+15 s</button><button type="button" class="forte" data-dk="pular">Pular</button>`;
+  else if (manual) btns = `<button type="button" class="feito" data-dk="proxima">✓ Feito</button><button type="button" data-dk="parar">■ Parar</button>`;
+  else if (t.modo === "tempo") btns = `<button type="button" data-dk="pausa">${t.pausadoEm ? "▶ Seguir" : "⏸ Pausar"}</button><button type="button" data-dk="menos">−15 s</button><button type="button" data-dk="mais">+15 s</button><button type="button" data-dk="parar">■ Parar</button>`;
+  else btns = `<button type="button" data-dk="pausa">${t.pausadoEm ? "▶ Seguir" : "⏸ Pausar"}</button><button type="button" data-dk="proxima">⏭ Pular fase</button><button type="button" data-dk="parar">■ Parar</button>`;
+
+  const rod = f.rodada && !t.concluido ? `<span class="dk-rod">${esc(f.rotRodada || "Rodada")} ${f.rodada}/${f.total}${f.exN ? ` · exerc. ${f.exN}` : ""}</span>` : "";
+  const fimTxt = t.modo === "descanso" ? "Bora! Próxima série 💪" : "Concluído! 🎉";
+  el.innerHTML = `<div class="dk-in">
+    <div class="dk-linha"><span class="dk-tit">${esc(t.titulo)}${t.pausadoEm ? " · pausado" : ""}</span>${rod}</div>
+    ${t.modo === "intervalo" || t.concluido ? `<div class="dk-fase">${t.concluido ? esc(fimTxt) : esc(f.rotulo)}</div>` : ""}
+    ${!t.concluido && f.nome ? `<div class="dk-nome">${esc(f.nome)}</div>` : ""}
+    ${t.concluido ? "" : `<div class="dk-tempo" id="dk-tempo"></div>`}
+    ${proxTxt ? `<div class="dk-prox">Depois: ${esc(proxTxt)}</div>` : ""}
+    ${t.concluido ? "" : `<div class="dk-barra"><i id="dk-barra"></i></div>`}
+    <div class="dk-btns">${btns}</div>
+  </div>`;
+  atualizarDock();
+}
+function atualizarDock() {
+  const t = E.timer; if (!t) return;
+  const chave = `${t.modo}|${t.idx}|${!!t.pausadoEm}|${t.concluido}`;
+  if (chave !== chaveDock) return renderDock();
+  const elT = $("#dk-tempo"), elB = $("#dk-barra");
+  if (!elT) return;
+  const now = t.pausadoEm || Date.now();
+  if (t.fim) {
+    const resta = Math.max(0, t.fim - now);
+    elT.textContent = fmt(Math.ceil(resta / 1000) * 1000);
+    if (elB) elB.style.width = Math.min(100, resta / Math.max(1, t.fim - t.ini) * 100) + "%";
+  } else {
+    elT.textContent = fmt(now - t.ini);
+    if (elB) elB.style.width = "100%";
+  }
+}
+
+/* ---------- Ações ---------- */
+function toggleSerie(itemId, i) {
+  const d = dia(E.aba), it = item(d.id, itemId), c = checks(d.id, itemId);
+  c[i] = !c[i];
+  if (c[i]) autoIniciarCrono();
+  salvar();
+  rerenderCard(itemId);
+  if (c[i]) {
+    const desc = descansoEf(it);
+    if (desc > 0 && !timerOcupado()) {
+      const nome = it.tipo === "biset" ? "Bi-set" : it.nome;
+      iniciarDescanso(desc, `Descanso · ${nome} · série ${i + 1}`);
+    }
+  }
+}
+function marcarTudo(itemId) {
+  const d = dia(E.aba), it = item(d.id, itemId);
+  const todo = feitoItem(d.id, it);
+  const n = seriesEf(it);
+  E.checks[d.id] ??= {};
+  E.checks[d.id][itemId] = todo ? [] : Array(n).fill(true);
+  if (!todo) autoIniciarCrono();
+  salvar(); rerenderCard(itemId);
+}
+function iniciarTempo(itemId) {
+  const d = dia(E.aba), it = item(d.id, itemId), c = checks(d.id, itemId);
+  const n = seriesEf(it);
+  let s = 0; while (s < n && c[s]) s++;
+  if (s >= n) s = n - 1;
+  autoIniciarCrono();
+  iniciarTimer("tempo", [{ rotulo: "TEMPO", nome: `${it.nome}${n > 1 ? ` · série ${s + 1}/${n}` : ""}`, seg: it.seg, cor: "neutro" }],
+    { dia: d.id, item: it.id, serie: s }, it.nome);
+}
+function iniciarCardio(itemId, min) {
+  const d = dia(E.aba), it = item(d.id, itemId);
+  autoIniciarCrono();
+  iniciarTimer("tempo", [{ rotulo: "CARDIO", nome: `${it.nome} · ${min} min`, seg: min * 60, cor: "desc" }], { dia: d.id, item: it.id }, `Cardio · ${it.nome}`);
+}
+function iniciarIntervalo(itemId) {
+  const d = dia(E.aba), it = item(d.id, itemId), prog = PROGRAMAS[it.programa];
+  if (timerOcupado() && !confirm("Já tem um timer rodando. Substituir?")) return;
+  autoIniciarCrono();
+  iniciarTimer("intervalo", prog.fases(ctxPrograma(), it), { dia: d.id, item: it.id }, prog.titulo);
+}
+function concluirTreino() {
+  const d = dia(E.aba), p = progressoDia(d.id);
+  if (p.ok === 0 && !confirm("Nenhuma série marcada. Concluir mesmo assim?")) return;
+  const ms = tempoCrono();
+  E.historico.push({ data: new Date().toISOString(), dia: d.nome, ms, semana: E.semana, pct: p.pct });
+  E.crono = { inicio: null, acum: 0 };
+  if (E.timer && E.timer.modo === "descanso") E.timer = null;
+  salvar(); atualizarCrono(); renderDock(); atualizarWake();
+  $("#modal-txt").textContent = `${d.nome} concluído · ${p.pct}% das séries. Salvo no histórico.`;
+  $("#modal-tempo").textContent = fmt(ms);
+  $("#modal").hidden = false;
+  vibrar([100, 60, 100, 60, 300]);
+  bipe(784, .15); setTimeout(() => bipe(988, .15), 160); setTimeout(() => bipe(1318, .4), 320);
+}
+function recomecar() {
+  const d = dia(E.aba);
+  if (!confirm(`Limpar todos os checks do ${d.nome}?`)) return;
+  if (E.checks[d.id]) delete E.checks[d.id];
+  salvar(); renderDia();
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener("pointerdown", prepararAudio, { capture: true });
+
+let ignorarClique = false;
+document.addEventListener("click", e => {
+  if (ignorarClique) { ignorarClique = false; e.preventDefault(); e.stopPropagation(); return; }
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.aba) { E.aba = b.dataset.aba; salvar(); render(); window.scrollTo({ top: 0 }); return; }
+  if (b.dataset.dk) {
+    ({ fechar: fecharTimer, pular: fecharTimer, mais: () => ajustar(15), menos: () => ajustar(-15),
+       pausa: () => (E.timer.pausadoEm ? continuar() : pausar()), proxima: avancarFase,
+       parar: () => { if (E.timer.modo === "descanso" || confirm("Parar este timer?")) fecharTimer(); } })[b.dataset.dk]?.();
+    return;
+  }
+  const a = b.dataset.acao;
+  switch (a) {
+    case "serie": toggleSerie(b.dataset.item, +b.dataset.i); break;
+    case "feito": marcarTudo(b.dataset.item); break;
+    case "tempo": iniciarTempo(b.dataset.item); break;
+    case "cardio": iniciarCardio(b.dataset.item, +b.dataset.min); break;
+    case "intervalo": iniciarIntervalo(b.dataset.item); break;
+    case "tec": { const x = document.getElementById(b.dataset.alvo); if (x) x.hidden = !x.hidden; break; }
+    case "ajuste": {
+      const campo = b.dataset.campo;
+      const aj = campo === "tiros" ? PROGRAMAS.d4.ajuste : PROGRAMAS.circuito.ajuste;
+      const atual = ctxPrograma()[campo];
+      E.cfg[campo] = Math.min(aj.max, Math.max(aj.min, atual + +b.dataset.delta));
+      salvar(); rerenderCard(b.closest("[data-item]").dataset.item);
+      break;
+    }
+    case "concluir": concluirTreino(); break;
+    case "recomecar": recomecar(); break;
+    case "semana": E.semana = +b.dataset.w; E.cfg.voltas = null; salvar(); renderGuia(); break;
+  }
+});
+
+$("#crono-play").addEventListener("click", cronoPlay);
+$("#crono-zerar").addEventListener("click", () => cronoZerar(true));
+$("#som").addEventListener("click", () => { E.mudo = !E.mudo; salvar(); atualizarCrono(); if (!E.mudo) bipeCurto(); });
+$("#modal-ok").addEventListener("click", () => { $("#modal").hidden = true; });
+
+/* Toque longo no card = marcar exercício inteiro */
+let lp = null;
+document.addEventListener("pointerdown", e => {
+  const card = e.target.closest("[data-lp]");
+  if (!card || e.target.closest("button, summary, details p, .tec-exp")) return;
+  const x = e.clientX, y = e.clientY;
+  card.classList.add("pressionando");
+  lp = { card, x, y, t: setTimeout(() => {
+    card.classList.remove("pressionando");
+    vibrar(40);
+    ignorarClique = true; setTimeout(() => { ignorarClique = false; }, 600);
+    marcarTudo(card.dataset.item);
+    lp = null;
+  }, 550) };
+});
+const cancelarLP = () => { if (lp) { clearTimeout(lp.t); lp.card.classList.remove("pressionando"); lp = null; } };
+document.addEventListener("pointerup", cancelarLP);
+document.addEventListener("pointercancel", cancelarLP);
+document.addEventListener("pointermove", e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) cancelarLP(); });
+document.addEventListener("contextmenu", e => { if (e.target.closest("[data-lp]")) e.preventDefault(); });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") { loop(); atualizarWake(); } else salvar();
+});
+window.addEventListener("pagehide", salvar);
+
+function loop() { tick(); atualizarCrono(); }
+let ultimoWake = 0;
+setInterval(() => {
+  loop();
+  if (Date.now() - ultimoWake > 2000) { ultimoWake = Date.now(); atualizarWake(); }
+}, 250);
+
+/* ---------- Início ---------- */
+render();
+atualizarCrono();
+renderDock();
+loop();
+</script>
+</body>
+</html>
