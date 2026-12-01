@@ -234,6 +234,11 @@
   .dk-btns button.feito { background: #fff; color: var(--f-forte); border-color: #fff; font-size: 22px; flex: 2; }
 
   /* Modal */
+  .modal-fundo { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .75); display: grid; place-items: center; padding: 20px; }
+  .confirma-txt { margin: 0 0 20px !important; color: var(--txt) !important; font-size: 19px !important; font-weight: 700; line-height: 1.35; }
+  .confirma-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .confirma-btns .btn { min-height: 56px; }
+  .confirma-btns.so-ok { grid-template-columns: 1fr; }
   #modal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .75); display: grid; place-items: center; padding: 20px; }
   .modal-box { background: var(--card); border-radius: 22px; padding: 26px 22px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6); border: 1px solid var(--line); }
   .modal-box .icone { font-size: 56px; }
@@ -266,6 +271,16 @@
     <p id="modal-txt"></p>
     <div class="tempo" id="modal-tempo"></div>
     <button type="button" class="btn prim grande" id="modal-ok">Valeu! 💪</button>
+  </div>
+</div>
+
+<div id="confirma" class="modal-fundo" hidden role="dialog" aria-modal="true" aria-labelledby="confirma-txt">
+  <div class="modal-box">
+    <p id="confirma-txt" class="confirma-txt"></p>
+    <div class="confirma-btns">
+      <button type="button" class="btn" id="confirma-nao">Cancelar</button>
+      <button type="button" class="btn prim" id="confirma-sim">Sim</button>
+    </div>
   </div>
 </div>
 
@@ -552,10 +567,30 @@ function carregar() {
     };
   } catch (e) { console.warn("Falha ao carregar", e); return padrao(); }
 }
+/* Diálogo próprio da página. Não usa confirm()/alert() nativos, que alguns
+   navegadores (apps com navegador embutido, "impedir diálogos", PWA) bloqueiam
+   em silêncio — aí confirm() devolve false e o botão parece não funcionar. */
+let resolverConfirma = null;
+function confirmar(msg, textoSim = "Sim", soOk = false) {
+  if (resolverConfirma) resolverConfirma(false);
+  $("#confirma-txt").textContent = msg;
+  $("#confirma-sim").textContent = textoSim;
+  $("#confirma-nao").hidden = soOk;
+  $(".confirma-btns").classList.toggle("so-ok", soOk);
+  $("#confirma").hidden = false;
+  return new Promise(res => { resolverConfirma = res; });
+}
+function fecharConfirma(valor) {
+  $("#confirma").hidden = true;
+  const r = resolverConfirma; resolverConfirma = null;
+  if (r) r(valor);
+}
+const avisar = msg => confirmar(msg, "OK", true);
+
 let erroSalvar = false;
 function salvar() {
   try { localStorage.setItem(KEY, JSON.stringify(E)); erroSalvar = false; }
-  catch (e) { console.warn("Falha ao salvar", e); if (!erroSalvar) { erroSalvar = true; alert("Não foi possível salvar no aparelho (armazenamento indisponível)."); } }
+  catch (e) { console.warn("Falha ao salvar", e); if (!erroSalvar) { erroSalvar = true; avisar("Não foi possível salvar no aparelho (armazenamento indisponível)."); } }
 }
 let E = carregar();
 
@@ -853,8 +888,8 @@ function cronoPlay() {
   else E.crono.inicio = Date.now();
   salvar(); atualizarCrono(); atualizarWake();
 }
-function cronoZerar(perguntar = true) {
-  if (perguntar && tempoCrono() > 0 && !confirm("Zerar o cronômetro do treino?")) return;
+async function cronoZerar(perguntar = true) {
+  if (perguntar && tempoCrono() > 0 && !(await confirmar("Zerar o cronômetro do treino?", "Zerar"))) return;
   E.crono = { inicio: null, acum: 0 };
   salvar(); atualizarCrono(); atualizarWake();
 }
@@ -1041,15 +1076,15 @@ function iniciarCardio(itemId, min) {
   autoIniciarCrono();
   iniciarTimer("tempo", [{ rotulo: "CARDIO", nome: `${it.nome} · ${min} min`, seg: min * 60, cor: "desc" }], { dia: d.id, item: it.id }, `Cardio · ${it.nome}`);
 }
-function iniciarIntervalo(itemId) {
+async function iniciarIntervalo(itemId) {
   const d = dia(E.aba), it = item(d.id, itemId), prog = PROGRAMAS[it.programa];
-  if (timerOcupado() && !confirm("Já tem um timer rodando. Substituir?")) return;
+  if (timerOcupado() && !(await confirmar("Já tem um timer rodando. Substituir?", "Substituir"))) return;
   autoIniciarCrono();
   iniciarTimer("intervalo", prog.fases(ctxPrograma(), it), { dia: d.id, item: it.id }, prog.titulo);
 }
-function concluirTreino() {
+async function concluirTreino() {
   const d = dia(E.aba), p = progressoDia(d.id);
-  if (p.ok === 0 && !confirm("Nenhuma série marcada. Concluir mesmo assim?")) return;
+  if (p.ok === 0 && !(await confirmar("Nenhuma série marcada. Concluir mesmo assim?", "Concluir"))) return;
   const ms = tempoCrono();
   E.historico.push({ data: new Date().toISOString(), dia: d.nome, ms, semana: E.semana, pct: p.pct });
   E.crono = { inicio: null, acum: 0 };
@@ -1061,9 +1096,9 @@ function concluirTreino() {
   vibrar([100, 60, 100, 60, 300]);
   bipe(784, .15); setTimeout(() => bipe(988, .15), 160); setTimeout(() => bipe(1318, .4), 320);
 }
-function recomecar() {
+async function recomecar() {
   const d = dia(E.aba);
-  if (!confirm(`Limpar todos os checks do ${d.nome}?`)) return;
+  if (!(await confirmar(`Limpar todos os checks do ${d.nome}?`, "Limpar"))) return;
   if (E.checks[d.id]) delete E.checks[d.id];
   salvar(); renderDia();
 }
@@ -1080,7 +1115,9 @@ document.addEventListener("click", e => {
   if (b.dataset.dk) {
     ({ fechar: fecharTimer, pular: fecharTimer, mais: () => ajustar(15), menos: () => ajustar(-15),
        pausa: () => (E.timer.pausadoEm ? continuar() : pausar()), proxima: avancarFase,
-       parar: () => { if (E.timer.modo === "descanso" || confirm("Parar este timer?")) fecharTimer(); } })[b.dataset.dk]?.();
+       parar: async () => {
+         if (E.timer.modo === "descanso" || await confirmar("Parar este timer?", "Parar")) { if (E.timer) fecharTimer(); }
+       } })[b.dataset.dk]?.();
     return;
   }
   const a = b.dataset.acao;
@@ -1109,6 +1146,9 @@ $("#crono-play").addEventListener("click", cronoPlay);
 $("#crono-zerar").addEventListener("click", () => cronoZerar(true));
 $("#som").addEventListener("click", () => { E.mudo = !E.mudo; salvar(); atualizarCrono(); if (!E.mudo) bipeCurto(); });
 $("#modal-ok").addEventListener("click", () => { $("#modal").hidden = true; });
+$("#confirma-sim").addEventListener("click", () => fecharConfirma(true));
+$("#confirma-nao").addEventListener("click", () => fecharConfirma(false));
+$("#confirma").addEventListener("click", e => { if (e.target.id === "confirma") fecharConfirma(false); });
 
 /* Toque longo no card = marcar exercício inteiro */
 let lp = null;
