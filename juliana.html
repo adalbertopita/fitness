@@ -159,6 +159,7 @@
   .btn.prim { background: var(--acc); color: #fff; border-color: var(--acc); }
   .btn.play { background: #fff; color: #000; border-color: #fff; }
   .btn.ok { background: var(--ok-soft); color: var(--ok-txt); border-color: #1d5a32; }
+  .btn.desc { background: var(--acc-soft); color: var(--acc-txt); border-color: #4b3485; }
   .btn.perigo { color: var(--coral); border-color: #5a2023; }
   .btn.grande { min-height: 60px; font-size: 18px; width: 100%; }
 
@@ -683,6 +684,11 @@ function botaoFeito(diaId, it) {
   return `<button type="button" class="btn ok" data-acao="feito" data-item="${it.id}">${feitoItem(diaId, it) ? "↺ Desfazer" : "✓ Feito"}</button>`;
 }
 
+function botaoDescanso(it) {
+  const desc = descansoEf(it);
+  return desc ? `<button type="button" class="btn desc" data-acao="descanso" data-item="${it.id}">⏱ Descanso ${desc} s</button>` : "";
+}
+
 function cardHTML(diaId, it, num) {
   const feito = feitoItem(diaId, it);
   const n = seriesEf(it);
@@ -703,7 +709,7 @@ function cardHTML(diaId, it, num) {
       </div>${okHTML}</div>
       ${exs}
       ${seriesHTML(diaId, it, "Cada série marca os dois (a + b)")}
-      <div class="acoes">${botaoFeito(diaId, it)}</div>
+      <div class="acoes">${botaoDescanso(it)}${botaoFeito(diaId, it)}</div>
     </article>`;
   }
 
@@ -752,7 +758,7 @@ function cardHTML(diaId, it, num) {
     </div>${okHTML}</div>
     ${dicaHTML(it.dica)}
     ${seriesHTML(diaId, it)}
-    <div class="acoes">${it.seg ? `<button type="button" class="btn play" data-acao="tempo" data-item="${it.id}">▶ Iniciar ${it.seg} s</button>` : ""}${botaoFeito(diaId, it)}</div>
+    <div class="acoes">${it.seg ? `<button type="button" class="btn play" data-acao="tempo" data-item="${it.id}">▶ Iniciar ${it.seg} s</button>` : ""}${botaoDescanso(it)}${botaoFeito(diaId, it)}</div>
   </article>`;
 }
 
@@ -1062,6 +1068,13 @@ function marcarTudo(itemId) {
   if (!todo) autoIniciarCrono();
   salvar(); rerenderCard(itemId);
 }
+async function iniciarDescansoManual(itemId) {
+  const d = dia(E.aba), it = item(d.id, itemId);
+  if (timerOcupado() && !(await confirmar("Já tem um timer rodando. Substituir pelo descanso?", "Substituir"))) return;
+  autoIniciarCrono();
+  iniciarDescanso(descansoEf(it), `Descanso · ${it.tipo === "biset" ? "Bi-set" : it.nome}`);
+}
+
 function iniciarTempo(itemId) {
   const d = dia(E.aba), it = item(d.id, itemId), c = checks(d.id, itemId);
   const n = seriesEf(it);
@@ -1125,6 +1138,7 @@ document.addEventListener("click", e => {
     case "serie": toggleSerie(b.dataset.item, +b.dataset.i); break;
     case "feito": marcarTudo(b.dataset.item); break;
     case "tempo": iniciarTempo(b.dataset.item); break;
+    case "descanso": iniciarDescansoManual(b.dataset.item); break;
     case "cardio": iniciarCardio(b.dataset.item, +b.dataset.min); break;
     case "intervalo": iniciarIntervalo(b.dataset.item); break;
     case "tec": { const x = document.getElementById(b.dataset.alvo); if (x) x.hidden = !x.hidden; break; }
